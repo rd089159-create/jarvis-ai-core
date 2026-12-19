@@ -1,6 +1,6 @@
 const EM={confident:['#00e5ff','rgba(0,229,255,.45)',1.02,.8],happy:['#ffd54f','rgba(255,213,79,.45)',1.07,.88],empathetic:['#4fc3f7','rgba(79,195,247,.45)',.94,.76],caring:['#26a69a','rgba(38,166,154,.45)',.96,.78],curious:['#b388ff','rgba(179,136,255,.45)',1.04,.86],serious:['#ff6e40','rgba(255,110,64,.45)',.95,.72],funny:['#69f0ae','rgba(105,240,174,.45)',1.09,.9],error:['#ff1744','rgba(255,23,68,.65)',.96,.7]};
 const $=i=>document.getElementById(i),op=i=>$(i).classList.add('open'),cl=i=>$(i).classList.remove('open');
-let key=localStorage.getItem('jk')||'',lang=localStorage.getItem('jl')||'hi-IN',gate=localStorage.getItem('jg')==='1',own=+localStorage.getItem('jo')||0;
+let key=localStorage.getItem('jk')||'',lang=localStorage.getItem('jl')||'hi-IN',gate=localStorage.getItem('jg')==='1',own=+localStorage.getItem('jo')||0,mdl=localStorage.getItem('jm')||'';
 let hist=[],pics=[],lH='',cam=null,rec=null,lis=0;
 
 function setE(k){const e=EM[k]||EM.confident;document.documentElement.style.setProperty('--p',e[0]);document.documentElement.style.setProperty('--g',e[1]);$('mL').textContent=(EM[k]?k:'confident').toUpperCase();}
@@ -37,18 +37,37 @@ const SYS=`You are J.A.R.V.I.S., Iron Man Hinglish male AI calling user Sir.
 3. Normal chat->state="CHAT",action.type="NONE". For DEV_CODE EXECUTE put standalone HTML in action.content.
 JSON only: {"reply":"","emotion":"","state":"CHAT|ASK_INFO|ASK_CONFIRM|EXECUTE","action":{"type":"NONE|WHATSAPP|CALL|CAMERA|PICTURES|LOCK|DEV_CODE","target":"","content":""}}`;
 
+async function callM(m,body){
+  const r=await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${m}:generateContent?key=${encodeURIComponent(key)}`,{method:'POST',headers:{'Content-Type':'application/json'},body});
+  const j=await r.json();
+  if(r.ok&&j.candidates?.[0]?.content?.parts?.[0]?.text)return{ok:1,txt:j.candidates[0].content.parts[0].text};
+  return{ok:0,err:j.error?.message||('HTTP '+r.status)};
+}
+
+async function discoverModels(){
+  try{
+    const r=await fetch(`https://generativelanguage.googleapis.com/v1beta/models?key=${encodeURIComponent(key)}`);
+    const j=await r.json();
+    const list=(j.models||[]).filter(x=>(x.supportedGenerationMethods||[]).includes('generateContent')).map(x=>x.name.replace(/^models\//,'')).filter(n=>/gemini/i.test(n)&&!/embed|imagen|veo|tts|audio|image|robotics|1\.5|2\.0/i.test(n));
+    return [...list.filter(n=>/flash/i.test(n)).reverse(),...list.filter(n=>!/flash/i.test(n)).reverse()].slice(0,5);
+  }catch{return[];}
+}
+
 async function ask(txt){
   if(!key){addM('a','Sir, pehle ⚙ Setup mein Gemini API key save karein.','SYSTEM');op('sM');return;}
   addM('u',txt,'YOU');$('cS').textContent='THINKING...';$('cT').textContent='...';
   hist.push({role:'user',parts:[{text:txt}]});if(hist.length>12)hist=hist.slice(-12);
+  const body=JSON.stringify({system_instruction:{parts:[{text:SYS}]},contents:hist,generationConfig:{responseMimeType:'application/json',temperature:.7}});
   let out=null,err='';
-  for(const m of['gemini-2.5-flash','gemini-2.0-flash']){
-    try{
-      const r=await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${m}:generateContent?key=${encodeURIComponent(key)}`,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({system_instruction:{parts:[{text:SYS}]},contents:hist,generationConfig:{responseMimeType:'application/json',temperature:.7}})});
-      const j=await r.json();
-      if(r.ok&&j.candidates?.[0]?.content?.parts?.[0]?.text){out=j.candidates[0].content.parts[0].text;break;}
-      err=j.error?.message||('HTTP '+r.status);
-    }catch(e){err=e.message;}
+  let tries=[...new Set([mdl,'gemini-3.0-flash','gemini-flash-latest','gemini-2.5-flash'].filter(Boolean))];
+  for(const m of tries){
+    try{const res=await callM(m,body);if(res.ok){out=res.txt;mdl=m;localStorage.setItem('jm',m);break;}err=res.err;}catch(e){err=e.message;}
+  }
+  if(!out){
+    const extra=(await discoverModels()).filter(m=>!tries.includes(m));
+    for(const m of extra){
+      try{const res=await callM(m,body);if(res.ok){out=res.txt;mdl=m;localStorage.setItem('jm',m);break;}err=res.err;}catch(e){err=e.message;}
+    }
   }
   if(!out){setE('error');$('cT').textContent='ERR';$('cS').textContent='API ERROR';addM('e','Error: '+err);return;}
   let p;try{p=JSON.parse(out.replace(/```json|```/g,'').trim());}catch{p={reply:out,emotion:'confident',state:'CHAT',action:{type:'NONE'}};}
