@@ -59,7 +59,7 @@ async function ask(txt){
   hist.push({role:'user',parts:[{text:txt}]});if(hist.length>12)hist=hist.slice(-12);
   const body=JSON.stringify({system_instruction:{parts:[{text:SYS}]},contents:hist,generationConfig:{responseMimeType:'application/json',temperature:.7}});
   let out=null,err='';
-  let tries=[...new Set([mdl,'gemini-3.0-flash','gemini-flash-latest','gemini-2.5-flash'].filter(Boolean))];
+  let tries=[...new Set([mdl,'gemini-3.8-flash','gemini-flash-latest','gemini-2.5-flash'].filter(Boolean))];
   for(const m of tries){
     try{const res=await callM(m,body);if(res.ok){out=res.txt;mdl=m;localStorage.setItem('jm',m);break;}err=res.err;}catch(e){err=e.message;}
   }
