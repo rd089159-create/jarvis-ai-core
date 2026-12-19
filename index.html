@@ -1,0 +1,73 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<title>J.A.R.V.I.S. AI CORE</title>
+<style>
+:root{--p:#00e5ff;--g:rgba(0,229,255,.45);--b:rgba(0,229,255,.3)}
+*{box-sizing:border-box;margin:0;padding:0;font-family:system-ui,sans-serif}
+body{background:radial-gradient(circle at 50% 25%,#081e38,#02060d 72%);color:#e6f7ff;min-height:100dvh;display:flex;flex-direction:column}
+header{display:flex;justify-content:space-between;align-items:center;padding:10px 14px;border-bottom:1px solid var(--b);background:#020812}
+h1{font-size:1rem;letter-spacing:3px;color:var(--p);text-shadow:0 0 10px var(--g)}
+.btn{background:#061222;border:1px solid var(--b);color:var(--p);padding:6px 10px;border-radius:8px;font-size:.75rem;cursor:pointer}
+.st{display:flex;justify-content:space-between;padding:5px 14px;font-size:.66rem;color:#7aa3b8}.st b{color:var(--p)}
+.mid{display:flex;flex-direction:column;align-items:center;padding:12px 0 6px}
+.core{position:relative;width:166px;height:166px;display:flex;align-items:center;justify-content:center;cursor:pointer}
+.r{position:absolute;border-radius:50%;border:2px solid transparent}
+.r1{width:162px;height:162px;border-top-color:var(--p);border-bottom-color:var(--p);animation:sp 9s linear infinite}
+.r2{width:130px;height:130px;border-left-color:var(--p);border-right-color:var(--p);border-style:dashed;animation:sr 5s linear infinite}
+.r3{width:98px;height:98px;border:2px solid var(--p);box-shadow:0 0 18px var(--g),inset 0 0 15px var(--g);animation:pu 2s infinite}
+.orb{width:60px;height:60px;border-radius:50%;background:radial-gradient(circle,#fff,var(--p) 60%,transparent);box-shadow:0 0 28px var(--p);display:flex;align-items:center;justify-content:center;font-size:.7rem;font-weight:800;color:#02101a}
+.ls .r1{animation-duration:1.5s}.ls .orb{transform:scale(1.14)}.sp .r3{animation:pu .4s infinite alternate}
+.cap{margin-top:6px;font-size:.72rem;letter-spacing:1.2px;color:var(--p);text-transform:uppercase;text-align:center}
+.ch{display:flex;gap:6px;overflow-x:auto;padding:5px 12px}.ch button{flex:0 0 auto;background:rgba(0,229,255,.1);border:1px solid var(--b);color:#e6f7ff;padding:5px 10px;border-radius:16px;font-size:.72rem;cursor:pointer}
+.chat{flex:1;overflow-y:auto;padding:8px 12px;display:flex;flex-direction:column;gap:8px;min-height:150px}
+.m{max-width:86%;padding:8px 11px;border-radius:10px;font-size:.85rem;line-height:1.4;border:1px solid var(--b);background:#061222;word-wrap:break-word}
+.u{align-self:flex-end;background:#142a44}.a{align-self:flex-start;border-left:3px solid var(--p)}.e{align-self:center;border-color:#ff1744;color:#ff8a80;font-weight:700}
+.mt{font-size:.6rem;color:#7aa3b8;margin-bottom:2px}
+.bar{display:flex;gap:6px;padding:8px 10px;background:#020812;border-top:1px solid var(--b)}
+.bar input{flex:1;background:#09192d;border:1px solid var(--b);border-radius:8px;padding:9px;color:#e6f7ff;outline:none}
+.bar button{background:var(--p);color:#02101a;border:none;border-radius:8px;padding:0 12px;font-weight:700;cursor:pointer}
+.on{background:#ff1744!important;color:#fff!important}
+.mod{position:fixed;inset:0;z-index:50;background:rgba(0,4,12,.9);display:none;align-items:center;justify-content:center;padding:12px}.open{display:flex}
+.box{width:100%;max-width:390px;background:#061426;border:1px solid var(--p);border-radius:12px;padding:14px;max-height:86dvh;overflow-y:auto}
+.box h2{font-size:.92rem;color:var(--p);margin-bottom:10px}
+.box input,.box select{width:100%;padding:8px;margin:4px 0 10px;border-radius:7px;border:1px solid var(--b);background:#030b16;color:#e6f7ff}
+.row{display:flex;gap:7px;margin-top:8px}.bp{flex:1;padding:9px;border:none;border-radius:8px;background:var(--p);color:#02101a;font-weight:700;cursor:pointer}
+.bd{flex:1;padding:9px;border:1px solid #ff1744;border-radius:8px;background:rgba(255,23,68,.15);color:#ff8a80;cursor:pointer}
+video,canvas{width:100%;border-radius:8px;margin-bottom:8px}.grid{display:grid;grid-template-columns:1fr 1fr;gap:6px}.grid img{width:100%;border-radius:6px}
+iframe{width:100%;height:260px;border-radius:8px;background:#fff}
+@keyframes sp{to{transform:rotate(360deg)}}@keyframes sr{from{transform:rotate(360deg)}to{transform:rotate(0)}}@keyframes pu{0%,100%{transform:scale(1)}50%{transform:scale(1.07)}}
+</style>
+</head>
+<body>
+<header><h1>J.A.R.V.I.S.</h1><div><button class="btn" id="lBtn">HI+EN</button> <button class="btn" id="sBtn">⚙ Setup</button></div></header>
+<div class="st"><span>MOOD: <b id="mL">CONFIDENT</b></span><span>LOCK: <b id="gL">OPEN</b></span><span>VOICE: <b>MALE</b></span></div>
+<main class="mid"><div class="core" id="core"><div class="r r1"></div><div class="r r2"></div><div class="r r3"></div><div class="orb" id="cT">TAP</div></div><div class="cap" id="cS">TAP CORE TO SPEAK</div></main>
+<div class="ch">
+<button onclick="ask('WhatsApp par Rahul ko message karo')">💬 WhatsApp</button>
+<button onclick="ask('Camera on karke photo click karo')">📷 Camera</button>
+<button onclick="oGal()">🖼 Pictures</button>
+<button onclick="ask('Mere liye ek futuristic website banao')">💻 Website</button>
+<button onclick="badV()">🔒 Test Voice Error</button>
+</div>
+<section class="chat" id="chat"><div class="m a"><div class="mt">J.A.R.V.I.S.</div>Welcome back, Sir. Upar <b>⚙ Setup</b> mein Gemini API key save karein, phir glowing core par tap karke baat karein.</div></section>
+<footer class="bar"><input id="inp" placeholder="Hindi ya English mein bolein..."><button id="mic">🎤</button><button id="snd">Send</button></footer>
+
+<div class="mod" id="sM"><div class="box"><h2>⚙ SETUP</h2>
+<small>Gemini API Key (sirf phone mein save hogi)</small><input type="password" id="kIn" placeholder="AIzaSy...">
+<small>Language</small><select id="lS"><option value="hi-IN">Hindi + English</option><option value="en-IN">English (India)</option></select>
+<small>Owner Voice Lock (No PIN)</small>
+<div class="row"><button class="btn" id="enr" type="button">🎙 Record (4s)</button><button class="btn" id="tog" type="button">Lock: OFF</button></div>
+<small id="vN" style="display:block;margin-top:6px;color:#7aa3b8">Unknown voice par "Command Error Occurred." aayega.</small>
+<div class="row"><button class="bp" id="sav">Save</button><button class="bd" onclick="cl('sM')">Cancel</button></div>
+</div></div>
+
+<div class="mod" id="cM"><div class="box"><h2>📷 CAMERA</h2><video id="vid" autoplay playsinline></video><canvas id="cvs" style="display:none"></canvas><div class="row"><button class="bp" id="cap">Click Photo</button><button class="bd" id="cC">Close</button></div></div></div>
+<div class="mod" id="gM"><div class="box"><h2>🖼 PICTURES</h2><input type="file" id="gP" accept="image/*" multiple><div class="grid" id="gr"></div><div class="row"><button class="bd" onclick="cl('gM')">Close</button></div></div></div>
+<div class="mod" id="dM"><div class="box"><h2>💻 PREVIEW</h2><iframe id="dF"></iframe><div class="row"><button class="bp" id="dl">Download</button><button class="bd" onclick="cl('dM')">Close</button></div></div></div>
+
+<script src="app.js"></script>
+</body>
+</html>
+
